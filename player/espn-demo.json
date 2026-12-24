@@ -1,0 +1,25 @@
+{
+  "id": 251,
+  "seasonId": 2026,
+  "scoringPeriodId": 12,
+  "status": {"isActive": true, "finalScoringPeriod": 186, "currentMatchupPeriod": 2},
+  "settings": {
+    "name": "Ligue de démonstration",
+    "scoringSettings": {"scoringType": "H2H_CATEGORY"},
+    "rosterSettings": {"lineupSlotCounts": {"3": 1, "16": 2}}
+  },
+  "teams": [
+    {"id": 1, "name": "Les Satellites", "roster": {"entries": [
+      {"playerId": 10, "lineupSlotId": 3, "pendingTransactionIds": [], "playerPoolEntry": {
+        "lineupLocked": false, "player": {"fullName": "Alex Séquoia", "eligibleSlots": [3, 16], "active": true, "injured": true, "injuryStatus": "DAY_TO_DAY"}
+      }},
+      {"playerId": 11, "lineupSlotId": 16, "pendingTransactionIds": [], "playerPoolEntry": {
+        "lineupLocked": false, "player": {"fullName": "Sam Pinson", "eligibleSlots": [1, 16], "active": true, "injured": false, "injuryStatus": "ACTIVE"}
+      }},
+      {"playerId": 12, "lineupSlotId": 16, "pendingTransactionIds": [], "playerPoolEntry": {
+        "lineupLocked": false, "player": {"fullName": "Lou Bergame", "eligibleSlots": [3, 16], "active": true, "injured": false, "injuryStatus": "ACTIVE"}
+      }}
+    ]}}
+  ],
+  "schedule": [{"matchupPeriodId": 2, "home": {"teamId": 1}, "away": {"teamId": 2}}]
+}

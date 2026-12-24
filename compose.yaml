@@ -1,0 +1,39 @@
+name: mycelium
+services:
+  hermes:
+    image: nousresearch/hermes-agent:v1.1.0
+    command: [gateway, run]
+    restart: unless-stopped
+    env_file:
+      - path: ./runtime/hermes.env
+        required: false
+    environment:
+      WHATSAPP_MODE: bot
+      WHATSAPP_DM_POLICY: allowlist
+      WHATSAPP_GROUP_POLICY: allowlist
+      WHATSAPP_REQUIRE_MENTION: 'true'
+      WHATSAPP_REPLY_PREFIX: '[Joueur artificiel] Les Satellites'
+      API_SERVER_ENABLED: 'false'
+    volumes:
+      - hermes-data:/opt/data
+      - ./hermes:/opt/mycelium:ro
+      - ./player:/opt/data/plugins/mycelium:ro
+      - ./player/baseball.py:/opt/data/scripts/baseball.py:ro
+      - ./player/espn-demo.json:/opt/data/scripts/espn-demo.json:ro
+
+  hindsight:
+    image: images.hindsight.ai/hindsight:1.4.1
+    restart: unless-stopped
+    shm_size: 1g
+    stop_grace_period: 75s
+    env_file:
+      - path: ./runtime/hindsight.env
+        required: false
+    environment:
+      HINDSIGHT_API_WORKER_ID: mycelium
+    volumes:
+      - hindsight-data:/home/hindsight/.pg0
+
+volumes:
+  hermes-data:
+  hindsight-data:
