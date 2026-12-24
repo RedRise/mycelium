@@ -1,6 +1,6 @@
 # Mycelium
 
-Prototype [GGC-251](https://linear.app/ggcockpit/issue/GGC-251/prototype-joueur-autonome-espn-fantasy-baseball). Georges Lepaulmier joue pour Les Satellites et s'identifie comme joueur artificiel. Hermes répond aux mentions dans le groupe WhatsApp autorisé et aux messages privés autorisés. Hindsight rappelle uniquement les notes de la conversation courante. ESPN est en lecture seule et aucune transaction n'est implémentée.
+Prototype [GGC-251](https://linear.app/ggcockpit/issue/GGC-251/prototype-joueur-autonome-espn-fantasy-baseball). Georges Lepaulmier joue pour Les Satellites. Il répond sans signature aux mentions dans le groupe WhatsApp autorisé et aux messages privés autorisés. Hindsight rappelle uniquement les notes de la conversation courante. ESPN est en lecture seule et aucune transaction n'est implémentée.
 
 ## Essayer la proposition sans compte
 
@@ -13,7 +13,7 @@ La source doit être `simulation`. Le jeu de données propose de remplacer Alex 
 
 ## Préparer le serveur de test
 
-Prérequis : Docker Compose v2.24 ou plus récent, un compte système non root réservé aux opérateurs, un modèle Hermes et une clé Hindsight pour le fournisseur LLM approuvé. Ne lance pas le service contre la ligue réelle avant d'avoir annoncé le joueur artificiel aux participants et obtenu l'autorisation de lire ESPN. Le pont Baileys de Hermes est non officiel. WhatsApp peut restreindre le compte dédié.
+Prérequis : Docker Compose v2.24 ou plus récent, un compte système non root réservé aux opérateurs, un modèle Hermes et une clé Hindsight pour le fournisseur LLM approuvé. Ne connecte pas le service à la ligue réelle sans autorisation de lire ESPN. Le pont Baileys de Hermes est non officiel. WhatsApp peut restreindre le compte dédié.
 
 Dans une installation neuve :
 
@@ -40,7 +40,7 @@ docker compose run --rm --no-deps --entrypoint sh hermes \
    ```
 
    Remplace les JID d'exemple par ceux affichés via `/whoami` dans chaque conversation de test. Pour un JID privé `@lid`, utilise le JID tel quel. Ne le déduis pas du numéro.
-2. Demande à Georges de rappeler la note en privé et, en le mentionnant, dans le groupe. Vérifie que ses réponses portent la mention `[Joueur artificiel] Georges Lepaulmier` et que le groupe ne reçoit pas la note privée. Répète depuis un second compte privé. Vérifie aussi qu'un message sans mention dans le groupe ne déclenche pas de réponse.
+2. Demande à Georges de rappeler la note en privé et, en le mentionnant, dans le groupe. Vérifie que ses réponses n'ont pas de préfixe et que le groupe ne reçoit pas la note privée. Répète depuis un second compte privé. Vérifie aussi qu'un message sans mention dans le groupe ne déclenche pas de réponse.
 3. Demande l'état de la ligue et une proposition. Sans `espn.json`, la réponse doit annoncer la simulation. La suggestion est un échange entre un titulaire blessé et un remplaçant actif, admissible et non verrouillé. Elle ne confirme pas que le remplaçant jouera son match MLB.
 4. Active la revue périodique locale depuis le compte opérateur. Consulte d'abord `hermes cron list` et ne crée pas de doublon. Le script ne sollicite pas le modèle et ne publie pas sur WhatsApp.
 

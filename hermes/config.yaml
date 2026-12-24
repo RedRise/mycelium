@@ -9,6 +9,7 @@ platform_toolsets:
 platforms:
   whatsapp:
     extra:
+      reply_prefix: ''
       allow_admin_from: [docker-only]
       group_allow_admin_from: [docker-only]
 
