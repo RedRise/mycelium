@@ -1,0 +1,7 @@
+services:
+  hermes-audit:
+    network_mode: !reset null
+    ports:
+      - '127.0.0.1:49120:9120'
+    environment:
+      MYCELIUM_AUDIT_URL: ${MYCELIUM_AUDIT_URL:?Renseigner l’adresse HTTPS Tailscale de la Webapp}

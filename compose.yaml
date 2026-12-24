@@ -1,0 +1,80 @@
+name: mycelium
+
+x-hermes-runtime: &hermes-runtime
+  build: .
+  init: true
+  restart: "no"
+  network_mode: none
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+  mem_limit: 2g
+  cpus: 2.0
+  pids_limit: 128
+  stop_grace_period: 30s
+  volumes:
+    - hermes-data:/opt/data
+
+x-hermes-environment: &hermes-environment
+  HOME: /opt/data
+  HERMES_CONTAINER: '1'
+  HERMES_GATEWAY_NO_SUPERVISE: '1'
+  HERMES_DISABLE_LAZY_INSTALLS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+
+services:
+  hermes:
+    <<: *hermes-runtime
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      <<: *hermes-environment
+      HERMES_MANAGED_DIR: /opt/mycelium/hermes/offline
+      WHATSAPP_ENABLED: 'false'
+      WHATSAPP_ALLOW_ALL_USERS: 'false'
+      WHATSAPP_MODE: bot
+      WHATSAPP_DM_POLICY: allowlist
+      WHATSAPP_GROUP_POLICY: allowlist
+      WHATSAPP_REQUIRE_MENTION: 'true'
+      API_SERVER_ENABLED: 'false'
+
+  hermes-audit:
+    <<: *hermes-runtime
+    profiles: [audit]
+    environment:
+      <<: *hermes-environment
+      HERMES_MANAGED_DIR: /opt/mycelium/hermes/audit
+    volumes:
+      - audit-data:/opt/data
+
+  whatsapp-pair:
+    <<: *hermes-runtime
+    profiles: [pairing]
+    entrypoint: ["/bin/sh", "/opt/mycelium/hermes/pair-by-code.sh"]
+    command: []
+    logging:
+      driver: none
+
+  hindsight:
+    image: images.hindsight.ai/hindsight:1.4.1
+    profiles: [memory]
+    restart: "no"
+    shm_size: 1g
+    stop_grace_period: 75s
+    env_file:
+      - path: ./runtime/hindsight.env
+        required: false
+    environment:
+      HINDSIGHT_API_WORKER_ID: mycelium
+    volumes:
+      - hindsight-data:/home/hindsight/.pg0
+
+volumes:
+  audit-data:
+  hermes-data:
+  hindsight-data:

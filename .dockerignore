@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!hermes/config.yaml
+!hermes/SOUL.md
+!hermes/entrypoint.sh
+!hermes/audit/config.yaml
+!hermes/offline/config.yaml
+!hermes/pair-by-code.sh
+!hermes/whatsapp-code.patch
+!player/*.py
+!player/plugin.yaml
+!player/espn-demo.json
