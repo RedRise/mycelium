@@ -23,6 +23,24 @@ docker compose stop hermes
 
 `docker compose start hermes` relance le conteneur avec le même volume `hermes-data`. Il ne redémarre pas tout seul au démarrage de Docker. En mode hors ligne, l'absence de passerelle de messagerie active est normale. Aucun port n'est publié. Pour consulter les journaux, utilise `docker compose logs hermes`.
 
+## Accéder à la Webapp dans Tailscale
+
+Le service `hermes-audit` utilise son propre volume. Il ne voit ni la session WhatsApp, ni les conversations de Georges, ni la ligue ESPN. Il n'est pas nécessaire de démarrer la passerelle du joueur.
+
+1. Enregistre une Webapp dans [Nous Portal](https://portal.nousresearch.com/local-dashboards) avec l'adresse de l'hôte Tailscale en HTTPS. L'URL de retour doit être cette adresse suivie de `/auth/callback`.
+2. Crée `runtime/audit.env`. Renseigne `MYCELIUM_AUDIT_URL` avec l'adresse HTTPS sans barre finale et `MYCELIUM_AUDIT_CLIENT_ID` avec l'identifiant client Nous, qui commence par `agent:`. Ne mets aucun mot de passe ni jeton dans le fichier.
+3. Démarre la Webapp sur la boucle locale de l'hôte.
+
+   ```sh
+   audit() { docker compose --env-file runtime/audit.env -f compose.yaml -f compose.audit.yaml "$@"; }
+   audit up -d --build hermes-audit
+   ```
+
+4. Vérifie que le port HTTPS `443` est libre dans `tailscale serve status`. Avec les droits opérateur Tailscale, lance `tailscale serve --bg --https=443 http://127.0.0.1:49120`. Laisse les autres routes intactes. N'utilise pas Tailscale Funnel.
+5. Ouvre l'adresse HTTPS depuis ton téléphone connecté au même réseau Tailscale. Connecte-toi au compte Nous qui a enregistré la Webapp.
+
+Pour arrêter, coupe la route avec `tailscale serve --https=443 off`, puis lance `audit stop hermes-audit`. Le port Docker `49120` ne doit écouter que sur `127.0.0.1`. La Webapp est une interface d'administration, pas une page en lecture seule.
+
 ## Déplacer le prototype
 
 Travaille sur la même révision Git sur le nouveau serveur. Si tu n'as pas encore de compte appairé ni de clé configurée, reconstruis et démarre hors ligne sans recopier de volume. Sinon, arrête l'ancienne instance avant la sauvegarde. Le volume contient les conversations, les jetons et la session WhatsApp. Conserve l'archive hors Git et transfère-la par un canal protégé.

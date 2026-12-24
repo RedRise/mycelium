@@ -17,6 +17,13 @@ x-hermes-runtime: &hermes-runtime
   volumes:
     - hermes-data:/opt/data
 
+x-hermes-environment: &hermes-environment
+  HOME: /opt/data
+  HERMES_CONTAINER: '1'
+  HERMES_GATEWAY_NO_SUPERVISE: '1'
+  HERMES_DISABLE_LAZY_INSTALLS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+
 services:
   hermes:
     <<: *hermes-runtime
@@ -26,12 +33,8 @@ services:
         max-size: 10m
         max-file: '3'
     environment:
-      HOME: /opt/data
-      HERMES_CONTAINER: '1'
-      HERMES_GATEWAY_NO_SUPERVISE: '1'
+      <<: *hermes-environment
       HERMES_MANAGED_DIR: /opt/mycelium/hermes/offline
-      HERMES_DISABLE_LAZY_INSTALLS: '1'
-      PYTHONDONTWRITEBYTECODE: '1'
       WHATSAPP_ENABLED: 'false'
       WHATSAPP_ALLOW_ALL_USERS: 'false'
       WHATSAPP_MODE: bot
@@ -39,6 +42,15 @@ services:
       WHATSAPP_GROUP_POLICY: allowlist
       WHATSAPP_REQUIRE_MENTION: 'true'
       API_SERVER_ENABLED: 'false'
+
+  hermes-audit:
+    <<: *hermes-runtime
+    profiles: [audit]
+    environment:
+      <<: *hermes-environment
+      HERMES_MANAGED_DIR: /opt/mycelium/hermes/audit
+    volumes:
+      - audit-data:/opt/data
 
   whatsapp-pair:
     <<: *hermes-runtime
@@ -63,5 +75,6 @@ services:
       - hindsight-data:/home/hindsight/.pg0
 
 volumes:
+  audit-data:
   hermes-data:
   hindsight-data:
