@@ -1,19 +1,25 @@
 name: mycelium
+
+x-hermes-runtime: &hermes-runtime
+  build: .
+  init: true
+  restart: "no"
+  network_mode: none
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+  mem_limit: 2g
+  cpus: 2.0
+  pids_limit: 128
+  stop_grace_period: 30s
+  volumes:
+    - hermes-data:/opt/data
+
 services:
   hermes:
-    build: .
-    init: true
-    restart: "no"
-    network_mode: none
-    read_only: true
-    cap_drop: [ALL]
-    security_opt: [no-new-privileges:true]
-    tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
-    mem_limit: 2g
-    cpus: 2.0
-    pids_limit: 128
-    stop_grace_period: 30s
+    <<: *hermes-runtime
     logging:
       driver: local
       options:
@@ -33,8 +39,14 @@ services:
       WHATSAPP_GROUP_POLICY: allowlist
       WHATSAPP_REQUIRE_MENTION: 'true'
       API_SERVER_ENABLED: 'false'
-    volumes:
-      - hermes-data:/opt/data
+
+  whatsapp-pair:
+    <<: *hermes-runtime
+    profiles: [pairing]
+    entrypoint: ["/bin/sh", "/opt/mycelium/hermes/pair-by-code.sh"]
+    command: []
+    logging:
+      driver: none
 
   hindsight:
     image: images.hindsight.ai/hindsight:1.4.1

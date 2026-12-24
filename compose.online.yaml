@@ -7,3 +7,6 @@ services:
     environment:
       HERMES_MANAGED_DIR: !reset null
       WHATSAPP_ENABLED: !reset null
+
+  whatsapp-pair:
+    network_mode: !reset null

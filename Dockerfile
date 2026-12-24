@@ -8,6 +8,9 @@ RUN cd /opt/hermes/scripts/whatsapp-bridge \
 COPY hermes/ /opt/mycelium/hermes/
 COPY player/ /opt/mycelium/player/
 
+RUN git apply /opt/mycelium/hermes/whatsapp-code.patch \
+    && node --check /opt/hermes/scripts/whatsapp-bridge/bridge.js
+
 USER 10000:10000
 ENTRYPOINT ["/bin/sh", "/opt/mycelium/hermes/entrypoint.sh"]
 CMD ["gateway", "run"]
