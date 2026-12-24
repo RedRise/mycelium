@@ -27,17 +27,17 @@ docker compose stop hermes
 
 Le service `hermes-audit` utilise son propre volume. Il ne voit ni la session WhatsApp, ni les conversations de Georges, ni la ligue ESPN. Il n'est pas nécessaire de démarrer la passerelle du joueur.
 
-1. Enregistre une Webapp dans [Nous Portal](https://portal.nousresearch.com/local-dashboards) avec l'adresse de l'hôte Tailscale en HTTPS. L'URL de retour doit être cette adresse suivie de `/auth/callback`.
-2. Crée `runtime/audit.env`. Renseigne `MYCELIUM_AUDIT_URL` avec l'adresse HTTPS sans barre finale et `MYCELIUM_AUDIT_CLIENT_ID` avec l'identifiant client Nous, qui commence par `agent:`. Ne mets aucun mot de passe ni jeton dans le fichier.
-3. Démarre la Webapp sur la boucle locale de l'hôte.
+1. Crée `runtime/audit.env` avec `MYCELIUM_AUDIT_URL` égal à l'adresse HTTPS Tailscale de l'hôte, sans barre finale. Ne mets aucun mot de passe ni jeton dans ce fichier.
+2. Choisis un mot de passe unique dans l'invite masquée de Hermes. Hermes conserve une empreinte et non le mot de passe. Aucun compte Nous n'est requis.
 
    ```sh
    audit() { docker compose --env-file runtime/audit.env -f compose.yaml -f compose.audit.yaml "$@"; }
-   audit up -d --build hermes-audit
+   audit run --rm --no-deps --build hermes-audit webapp password --username admin
+   audit up -d hermes-audit
    ```
 
-4. Vérifie que le port HTTPS `443` est libre dans `tailscale serve status`. Avec les droits opérateur Tailscale, lance `tailscale serve --bg --https=443 http://127.0.0.1:49120`. Laisse les autres routes intactes. N'utilise pas Tailscale Funnel.
-5. Ouvre l'adresse HTTPS depuis ton téléphone connecté au même réseau Tailscale. Connecte-toi au compte Nous qui a enregistré la Webapp.
+3. Vérifie que le port HTTPS `443` est libre dans `tailscale serve status`. Avec les droits opérateur Tailscale, lance `tailscale serve --bg --https=443 http://127.0.0.1:49120`. Laisse les autres routes intactes. N'utilise pas Tailscale Funnel.
+4. Ouvre l'adresse HTTPS depuis ton téléphone connecté au même réseau Tailscale. Connecte-toi avec `admin` et le mot de passe choisi.
 
 Pour arrêter, coupe la route avec `tailscale serve --https=443 off`, puis lance `audit stop hermes-audit`. Le port Docker `49120` ne doit écouter que sur `127.0.0.1`. La Webapp est une interface d'administration, pas une page en lecture seule.
 
