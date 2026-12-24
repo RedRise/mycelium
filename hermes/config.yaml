@@ -2,11 +2,20 @@ plugins:
   enabled: [mycelium]
   isolation: in_process
   hook_callback_timeout: 6
+  auto_apply: false
+  auto_update_check_hours: 0
+
+security:
+  allow_lazy_installs: false
 
 platform_toolsets:
+  cli: []
+  cron: []
   whatsapp: [mycelium]
 
 platforms:
+  api_server:
+    enabled: false
   whatsapp:
     extra:
       reply_prefix: ''
@@ -27,4 +36,7 @@ whatsapp:
   unauthorized_dm_behavior: ignore
 
 stt:
+  enabled: false
+
+webapp:
   enabled: false

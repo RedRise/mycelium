@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!hermes/config.yaml
+!hermes/SOUL.md
+!hermes/entrypoint.sh
+!hermes/offline/config.yaml
+!player/*.py
+!player/plugin.yaml
+!player/espn-demo.json

@@ -11,26 +11,58 @@ PYTHONPATH=player python3 -m unittest discover -s tests
 
 La source doit être `simulation`. Le jeu de données propose de remplacer Alex Séquoia par Lou Bergame au troisième but. Sam Pinson ne joue pas à ce poste. Les tests utilisent des serveurs HTTP locaux, pas les services réels.
 
-## Préparer le serveur de test
+## Démarrer Hermes hors ligne
 
-Prérequis : Docker Compose v2.24 ou plus récent, un compte système non root réservé aux opérateurs, un modèle Hermes et une clé Hindsight pour le fournisseur LLM approuvé. Ne connecte pas le service à la ligue réelle sans autorisation de lire ESPN. Le pont Baileys de Hermes est non officiel. WhatsApp peut restreindre le compte dédié.
+Utilise Docker Compose v2.24 ou plus récent et un moteur Docker rootless dédié au prototype. Consulte la [revue de sécurité](hermes/SECURITY.md) avant d'activer le réseau. La construction récupère l'image épinglée et les dépendances verrouillées du pont WhatsApp. Le conteneur ne reçoit ni réseau, ni compte, ni clé.
 
-Dans une installation neuve :
+```sh
+docker compose up -d --build hermes
+docker compose exec hermes /opt/hermes/.venv/bin/hermes gateway status
+docker compose stop hermes
+```
+
+`docker compose start hermes` relance le conteneur avec le même volume `hermes-data`. Il ne redémarre pas tout seul au démarrage de Docker. En mode hors ligne, l'absence de passerelle de messagerie active est normale. Aucun port n'est publié. Pour consulter les journaux, utilise `docker compose logs hermes`.
+
+## Déplacer le prototype
+
+Travaille sur la même révision Git sur le nouveau serveur. Si tu n'as pas encore de compte appairé ni de clé configurée, reconstruis et démarre hors ligne sans recopier de volume. Sinon, arrête l'ancienne instance avant la sauvegarde. Le volume contient les conversations, les jetons et la session WhatsApp. Conserve l'archive hors Git et transfère-la par un canal protégé.
+
+Sur l'ancien serveur :
 
 ```sh
 umask 077
 mkdir -p runtime
-docker compose run --rm --no-deps --entrypoint sh hermes \
-	-c 'cp -n /opt/mycelium/config.yaml /opt/mycelium/SOUL.md /opt/data/'
+docker compose stop hermes
+docker compose run --rm --no-deps -T --entrypoint tar hermes \
+	-C /opt/data -cf - . > runtime/hermes-data.tar
 ```
 
-1. Dans `runtime/hindsight.env`, renseigne `HINDSIGHT_API_LLM_PROVIDER`, `HINDSIGHT_API_LLM_MODEL` et `HINDSIGHT_API_LLM_API_KEY`. Applique le plafond de dépense convenu chez le fournisseur. Les quatre tours configurés dans Hermes limitent la boucle par message, pas la facture.
-2. Exécute `docker compose run --rm --no-deps hermes model`. Configure le modèle Hermes approuvé.
-3. Laisse la passerelle arrêtée. Exécute `docker compose run --rm --no-deps hermes whatsapp` et valide le QR sur le téléphone dédié. Ne copie pas le QR, le code ni les données de session. Ne lance pas une deuxième passerelle pour ce compte.
-4. Dans `runtime/hermes.env`, mets `WHATSAPP_ENABLED=true`, `WHATSAPP_ALLOWED_USERS` avec les numéros de test, sans `+`, et `WHATSAPP_GROUP_ALLOWED_USERS` avec le JID du groupe de test. Utilise des listes explicites séparées par des virgules. N'utilise pas `*`. Si le JID n'est pas connu, commence par les seuls messages privés et renseigne le JID avant le test de groupe.
-5. Lance `docker compose up -d`. Vérifie `docker compose ps` puis `docker compose exec hermes hermes gateway status`. Aucun service ne publie de port. Hermes n'a pas accès au socket Docker. L'état et l'appairage persistent dans le volume `hermes-data`. Les banques Hindsight persistent dans le volume `hindsight-data`. Réserve l'accès à ces volumes aux opérateurs.
+Sur le nouveau serveur, restaure dans un volume neuf avant le premier démarrage :
+
+```sh
+docker compose build hermes
+docker compose run --rm --no-deps -T --entrypoint tar hermes \
+	-C /opt/data -xf - < runtime/hermes-data.tar
+docker compose up -d hermes
+```
+
+Vérifie le démarrage hors ligne avant d'autoriser le réseau. Ne relance pas l'ancienne instance avec le même appairage. Cette procédure ne transfère pas Hindsight.
+
+## Préparer le pilote WhatsApp
+
+Attends la validation de GGC-258 et le choix d'un fournisseur et d'un budget modèle avant de passer en ligne. Le pont Baileys de Hermes est non officiel. WhatsApp peut restreindre le compte dédié. Ne lance ni Hindsight ni la lecture de la ligue dans ce premier pilote.
+
+1. Définis la commande du pilote : `pilot() { docker compose -f compose.yaml -f compose.online.yaml "$@"; }`
+2. Exécute `pilot stop hermes` puis `pilot run --rm --no-deps hermes model`. Configure le modèle et son plafond de dépenses chez le fournisseur. La limite de tours Hermes ne borne pas la facture.
+3. Exécute `pilot run --rm --no-deps hermes whatsapp`. Valide le QR sur le téléphone dédié sans copier le QR ni le code. L'appairage est stocké dans `hermes-data`.
+4. Dans `runtime/hermes.env` en mode `0600`, mets `WHATSAPP_ENABLED=true` et les numéros de test dans `WHATSAPP_ALLOWED_USERS`, sans `+`. Pour tester un groupe autorisé, ajoute son JID à `WHATSAPP_GROUP_ALLOWED_USERS`. Utilise uniquement des listes explicites séparées par des virgules. N'utilise pas `*`.
+5. Exécute `pilot up -d hermes`. Vérifie `pilot ps`, puis teste le privé avant le groupe. `pilot stop hermes` arrête la passerelle.
+
+Le pont et le fournisseur du modèle nécessitent des sorties réseau. Aucun port d'entrée n'est requis. Le Compose en ligne n'impose pas de filtrage des destinations.
 
 ## Tester le groupe, le privé et l'arrêt
+
+Après le pilote WhatsApp, le test mémoire nécessite un service Hindsight configuré sur le même projet Compose. Renseigne le fournisseur, le modèle et la clé autorisés dans `runtime/hindsight.env` avec `HINDSIGHT_API_LLM_PROVIDER`, `HINDSIGHT_API_LLM_MODEL` et `HINDSIGHT_API_LLM_API_KEY`. Démarre-le explicitement avec `pilot --profile memory up -d hindsight`.
 
 1. Prépare deux notes synthétiques différentes. Importe chaque note avec le JID exact de sa conversation. La commande accepte une note revue sur l'entrée standard. Réutilise le même identifiant de document dans la même banque pour remplacer une note, pas pour l'ajouter une deuxième fois. N'importe aucun export brut ou non autorisé. Le prototype ne retient pas automatiquement les messages WhatsApp.
 
@@ -65,7 +97,7 @@ Remplace les valeurs d'exemple. Si la ligue est privée et que la méthode valid
 Installe la configuration dans le volume Hermes :
 
 ```sh
-docker compose exec -T --user hermes hermes sh \
+docker compose exec -T hermes sh \
 	-c 'tmp=$(mktemp /opt/data/espn.XXXXXX) && cat > "$tmp" && mv "$tmp" /opt/data/espn.json' \
 	< runtime/espn.json
 ```
