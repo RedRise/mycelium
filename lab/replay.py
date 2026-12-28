@@ -8,7 +8,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from baseball import report
-from memory import ChatScope, recalled_context
+from memory import ChatScope, Hindsight, recalled_context
 
 
 HOME = Path('/opt/data')
@@ -35,13 +35,41 @@ def export_auth():
     }
 
 
-def prepare(scenario):
+def banks_for(scenario):
+    banks = {}
+    for row in scenario['memories']:
+        scope = ChatScope(**row['scope'])
+        _, notes = banks.setdefault(scope.bank_id, (scope, []))
+        notes.append(row['text'])
+    return banks
+
+
+def verify_hindsight(store, banks):
+    for scope, notes in banks.values():
+        expected = set(notes)
+        for index, note in enumerate(notes):
+            document = f'lab-{index}'
+            store.retain(scope, document, note)
+            store.retain(scope, document, note)
+        for note in notes:
+            facts = store.recall(scope, note)
+            if facts.count(note) != 1 or set(facts) - expected:
+                raise ValueError('Hindsight n’a pas retrouvé la note une seule fois dans la bonne banque.')
+
+
+def prepare(scenario, store):
     clock = datetime.fromisoformat(scenario['at'])
     if clock.utcoffset() is None or not scenario['turns']:
         raise ValueError('Le scénario doit fixer un fuseau horaire et au moins un message.')
     scope = ChatScope(**scenario['scope'])
-    bank_id = scope.bank_id
-    memories = [row['text'] for row in scenario['memories'] if ChatScope(**row['scope']).bank_id == bank_id]
+    banks = banks_for(scenario)
+    notes = banks.get(scope.bank_id, (scope, []))[1]
+    memories = notes
+    if store:
+        verify_hindsight(store, banks)
+        memories = store.recall(scope, scenario['turns'][0]['message'])
+        if set(memories) - set(notes):
+            raise ValueError('Hindsight a rappelé une note qui ne vient pas de cette conversation.')
     context = f'Horloge fictive du scénario : {clock.isoformat()}.\n{recalled_context(memories)}'
     return scope.kind, memories, context
 
@@ -91,9 +119,11 @@ def main():
     os.umask(0o077)
     request = json.load(sys.stdin)
     scenario, soul = request['scenario'], request['soul']
-    scope, memories, context = prepare(scenario)
     if any(HOME.iterdir()):
         sys.exit('Le banc exige un volume de travail vide.')
+    hindsight_url = os.getenv('MYCELIUM_LAB_HINDSIGHT_URL')
+    store = Hindsight(hindsight_url) if hindsight_url else None
+    scope, memories, context = prepare(scenario, store)
     (HOME / 'SOUL.md').write_text(soul)
     shutil.copyfile(BUNDLE / 'hermes/config.yaml', HOME / 'config.yaml')
     (HOME / 'plugins').mkdir()
@@ -105,9 +135,10 @@ def main():
         'empreinte_soul': sha256(soul.encode()).hexdigest(),
         'memoire_fournie': memories, 'contexte_fourni': context,
         'fixture': {'source': fixture['source'], 'proposition': fixture['proposal']},
-        'mode': 'codex' if 'auth' in request else 'controle_hors_ligne', 'tours': [],
+        'mode': 'hindsight' if store else 'controle_hors_ligne', 'tours': [],
     }
     if 'auth' in request:
+        result['mode'] = 'codex'
         with (HOME / 'auth.json').open('x') as file:
             json.dump(request['auth'], file)
         result['modele'] = request['model']

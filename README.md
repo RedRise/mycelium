@@ -25,6 +25,8 @@ La première commande vérifie le contexte et la proposition de la fixture sans 
 
 Le mode Codex emprunte seulement un jeton d'accès encore valide. Un conteneur sans réseau le lit sur le volume autorisé en lecture seule. Le banc en ligne ne monte pas ce volume et ne reçoit pas le jeton de renouvellement. Il n'a pas accès à la session WhatsApp, à la vraie ligue ni à Hindsight en production. Les souvenirs de test suivent le même cloisonnement que les banques Hindsight, sans solliciter le serveur de mémoire.
 
+Pour tester la mémoire sur un vrai Hindsight, lance `python3 lab/run.py --hindsight`. Docker crée un réseau interne et un volume de test dédiés, puis les retire à la fin. Le test importe deux fois chaque note fictive, vérifie son rappel unique dans la bonne banque et prépare le contexte du scénario. Ce mode utilise le stockage et la recherche de Hindsight sans extraction par un modèle ni clé API. Il ne se combine pas avec une exécution Codex.
+
 Le rapport permet de juger la réponse finale. Il ne valide pas ce que WhatsApp affiche pendant l'exécution ni la cadence de lecture. Pour rejouer une autre situation, passe un fichier JSON du même format avec `--scenario`.
 
 ## Démarrer Hermes hors ligne
