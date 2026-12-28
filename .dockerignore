@@ -7,6 +7,8 @@
 !hermes/offline/config.yaml
 !hermes/pair-whatsapp.sh
 !hermes/whatsapp-code.patch
+!lab/config.yaml
+!lab/replay.py
 !player/*.py
 !player/plugin.yaml
 !player/espn-demo.json

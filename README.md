@@ -11,6 +11,22 @@ PYTHONPATH=player python3 -m unittest discover -s tests
 
 La source doit être `simulation`. Le jeu de données propose de remplacer Alex Séquoia par Lou Bergame au troisième but. Sam Pinson ne joue pas à ce poste. Les tests utilisent des serveurs HTTP locaux, pas les services réels.
 
+## Rejouer un scénario de Georges
+
+Le banc est indépendant de la passerelle. Chaque essai démarre dans un conteneur neuf, avec un espace de travail en mémoire. Le scénario `lab/third-base.json` fixe le message, l'heure fictive et des souvenirs distincts pour deux privés et un groupe. La ligue reste fictive.
+
+```sh
+python3 lab/run.py
+python3 lab/run.py --codex-volume mycelium_hermes-data > runtime/essai-a.json
+python3 lab/run.py --codex-volume mycelium_hermes-data --soul runtime/SOUL-essai.md > runtime/essai-b.json
+```
+
+La première commande vérifie le contexte et la proposition de la fixture sans réseau ni modèle. Les deux autres demandent une réponse à Luna. Le fichier `runtime/SOUL-essai.md` contient la variante à comparer. Chaque exécution est aussi un reset : elle ne réutilise ni session, ni souvenirs du test précédent. Le rapport sépare les appels d'outils de la réponse finale et indique les écarts aux critères du scénario.
+
+Le mode Codex emprunte seulement un jeton d'accès encore valide. Un conteneur sans réseau le lit sur le volume autorisé en lecture seule. Le banc en ligne ne monte pas ce volume et ne reçoit pas le jeton de renouvellement. Il n'a pas accès à la session WhatsApp, à la vraie ligue ni à Hindsight en production. Les souvenirs de test suivent le même cloisonnement que les banques Hindsight, sans solliciter le serveur de mémoire.
+
+Le rapport permet de juger la réponse finale. Il ne valide pas ce que WhatsApp affiche pendant l'exécution ni la cadence de lecture. Pour rejouer une autre situation, passe un fichier JSON du même format avec `--scenario`.
+
 ## Démarrer Hermes hors ligne
 
 Utilise Docker Compose v2.24 ou plus récent et un moteur Docker rootless dédié au prototype. Consulte la [revue de sécurité](hermes/SECURITY.md) avant d'activer le réseau. La construction récupère l'image épinglée et les dépendances verrouillées du pont WhatsApp. Le conteneur ne reçoit ni réseau, ni compte, ni clé.

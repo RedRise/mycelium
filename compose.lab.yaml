@@ -1,0 +1,7 @@
+services:
+  hermes-lab:
+    network_mode: !reset null
+    networks: [lab-outbound]
+
+networks:
+  lab-outbound:

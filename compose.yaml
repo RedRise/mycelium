@@ -52,6 +52,25 @@ services:
     volumes:
       - audit-data:/opt/data
 
+  hermes-lab:
+    <<: *hermes-runtime
+    image: mycelium-hermes-lab
+    profiles: [lab]
+    entrypoint: ["/opt/hermes/.venv/bin/python", "/opt/mycelium/lab/replay.py"]
+    command: []
+    environment:
+      <<: *hermes-environment
+      HERMES_MANAGED_DIR: /opt/mycelium/lab
+      PYTHONPATH: /opt/mycelium/player
+      WHATSAPP_ENABLED: 'false'
+      API_SERVER_ENABLED: 'false'
+    volumes: []
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+      - /opt/data:rw,noexec,nosuid,nodev,size=128m,uid=10000,gid=10000,mode=0700
+    logging:
+      driver: none
+
   whatsapp-pair:
     <<: *hermes-runtime
     profiles: [pairing]

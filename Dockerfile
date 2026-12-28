@@ -7,6 +7,7 @@ RUN cd /opt/hermes/scripts/whatsapp-bridge \
 
 COPY hermes/ /opt/mycelium/hermes/
 COPY player/ /opt/mycelium/player/
+COPY lab/ /opt/mycelium/lab/
 
 RUN git apply /opt/mycelium/hermes/whatsapp-code.patch \
     && node --check /opt/hermes/scripts/whatsapp-bridge/bridge.js
