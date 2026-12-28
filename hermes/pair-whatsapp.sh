@@ -24,14 +24,17 @@ if [ -e "$session/creds.json" ] || [ -e "$home/whatsapp/session/creds.json" ]; t
 fi
 
 stage=$(mktemp -d "$parent/.pair.XXXXXX")
+failure='Saisie interrompue ou invalide.'
 cleanup() {
     status=$?
     printf '\033[?1049l'
     rm -rf -- "$stage"
     if [ "$status" -eq 0 ]; then
         printf '%s\n' 'Appairage enregistré. La passerelle est toujours arrêtée.'
+    elif [ "$status" -eq 124 ]; then
+        printf '%s\n' 'Appairage non enregistré. Le délai a expiré.' >&2
     else
-        printf '%s\n' 'Appairage non enregistré.' >&2
+        printf 'Appairage non enregistré. %s\n' "$failure" >&2
     fi
 }
 trap cleanup EXIT
@@ -46,20 +49,23 @@ else
     IFS= read -r phone
     phone=${phone#+}
     if ! printf '%s\n' "$phone" | grep -Eq '^[1-9][0-9]{6,14}$'; then
-        printf '%s\n' 'Numéro invalide. Saisis l’indicatif international sans espaces.' >&2
+        failure='Numéro invalide. Saisis l’indicatif international sans espaces.'
         exit 1
     fi
 fi
 
+failure='La passerelle native n’a pas confirmé la connexion.'
 MYCELIUM_WA_PHONE="$phone" timeout --foreground 240s node \
     /opt/hermes/scripts/whatsapp-bridge/bridge.js --pair-only --session "$stage"
+failure='Identité absente de la session confirmée.'
 /opt/hermes/.venv/bin/python - "$stage/creds.json" <<'PY'
 import json
 import sys
 
 with open(sys.argv[1]) as file:
     creds = json.load(file)
-if not (creds.get('registered') is True and creds.get('me', {}).get('id')):
-    raise SystemExit('WhatsApp n’a pas confirmé le lien.')
+identity = (creds.get('me') or {}).get('id')
+if not isinstance(identity, str) or not identity:
+    raise SystemExit('WhatsApp n’a pas confirmé l’identité.')
 PY
 mv -T -- "$stage" "$session"
