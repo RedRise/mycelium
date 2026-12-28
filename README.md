@@ -81,7 +81,11 @@ Vérifie le démarrage hors ligne avant d'autoriser le réseau. Ne relance pas l
 Le pont Baileys de Hermes est non officiel. WhatsApp peut restreindre le compte dédié. L'appairage se fait sans modèle et sans démarrer la passerelle. Ne lance ni Hindsight ni la lecture de la ligue dans ce premier pilote.
 
 1. Définis la commande du pilote : `pilot() { docker compose -f compose.yaml -f compose.online.yaml "$@"; }`
-2. Exécute `pilot stop hermes`, puis `pilot run --build --rm --no-deps whatsapp-pair` dans un terminal privé. Saisis le numéro dédié avec son indicatif. Ouvre **Appareils connectés → Connecter un appareil → Utiliser un numéro de téléphone** sur le téléphone et saisis le code affiché dans le terminal. Ne partage pas le code. Le conteneur ne journalise pas la session d'appairage. L'appairage confirmé est stocké dans `hermes-data` et ne remplace jamais une session existante. Pour préférer le QR, utilise `pilot run --rm --no-deps hermes whatsapp`.
+2. Exécute `pilot stop hermes`. Choisis une méthode dans un terminal privé.
+   - **Code** : lance `pilot run --build --rm --no-deps whatsapp-pair` et saisis le numéro dédié avec son indicatif. Dans WhatsApp, ouvre **Appareils connectés → Connecter un appareil → Utiliser un numéro de téléphone** et saisis le code affiché.
+   - **QR** : lance `pilot run --build --rm --no-deps whatsapp-pair --qr` sur un autre écran. Dans WhatsApp, ouvre **Appareils connectés → Connecter un appareil** et scanne le QR affiché.
+
+   Ne partage ni le code ni le QR. Docker ne les journalise pas. La session confirmée est stockée dans `hermes-data` sans remplacer une session existante. La passerelle reste arrêtée.
 3. Exécute `pilot run --rm --no-deps hermes model`. Configure le modèle approuvé et son plafond de dépenses chez le fournisseur. La limite de tours Hermes ne borne pas la facture.
 4. Dans `runtime/hermes.env` en mode `0600`, mets `WHATSAPP_ENABLED=true` et les numéros de test dans `WHATSAPP_ALLOWED_USERS`, sans `+`. Pour tester un groupe autorisé, ajoute son JID à `WHATSAPP_GROUP_ALLOWED_USERS`. Utilise uniquement des listes explicites séparées par des virgules. N'utilise pas `*`.
 5. Exécute `pilot up -d hermes`. Vérifie `pilot ps`, puis teste le privé avant le groupe. `pilot stop hermes` arrête la passerelle.

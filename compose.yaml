@@ -55,7 +55,7 @@ services:
   whatsapp-pair:
     <<: *hermes-runtime
     profiles: [pairing]
-    entrypoint: ["/bin/sh", "/opt/mycelium/hermes/pair-by-code.sh"]
+    entrypoint: ["/bin/sh", "/opt/mycelium/hermes/pair-whatsapp.sh"]
     command: []
     logging:
       driver: none

@@ -5,7 +5,7 @@
 !hermes/entrypoint.sh
 !hermes/audit/config.yaml
 !hermes/offline/config.yaml
-!hermes/pair-by-code.sh
+!hermes/pair-whatsapp.sh
 !hermes/whatsapp-code.patch
 !player/*.py
 !player/plugin.yaml

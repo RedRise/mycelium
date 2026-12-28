@@ -2,8 +2,13 @@
 set -eu
 umask 077
 
+mode=${1:---code}
+case "$#:$mode" in
+    0:--code|1:--code|1:--qr) ;;
+    *) printf '%s\n' 'Choisis --code ou --qr.' >&2; exit 2 ;;
+esac
 if [ ! -t 0 ] || [ ! -t 1 ]; then
-    printf '%s\n' 'Ouvre cette commande dans un terminal interactif. Le code ne doit pas être redirigé.' >&2
+    printf '%s\n' 'Ouvre cette commande dans un terminal interactif. Ne redirige pas le code ni le QR.' >&2
     exit 1
 fi
 
@@ -26,18 +31,24 @@ cleanup() {
     if [ "$status" -eq 0 ]; then
         printf '%s\n' 'Appairage enregistré. La passerelle est toujours arrêtée.'
     else
-        printf '%s\n' 'Appairage non enregistré. Vérifie le numéro ou relance pour obtenir un nouveau code.' >&2
+        printf '%s\n' 'Appairage non enregistré.' >&2
     fi
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 printf '\033[?1049h\033[2J\033[H'
-printf 'Numéro du compte dédié, indicatif inclus, sans espaces : '
-IFS= read -r phone
-phone=${phone#+}
-if ! printf '%s\n' "$phone" | grep -Eq '^[1-9][0-9]{6,14}$'; then
-    exit 1
+phone=
+if [ "$mode" = --qr ]; then
+    printf '%s\n' 'Sur le compte WhatsApp dédié, ouvre Appareils connectés → Connecter un appareil et scanne le QR.'
+else
+    printf 'Numéro du compte dédié, indicatif inclus, sans espaces : '
+    IFS= read -r phone
+    phone=${phone#+}
+    if ! printf '%s\n' "$phone" | grep -Eq '^[1-9][0-9]{6,14}$'; then
+        printf '%s\n' 'Numéro invalide. Saisis l’indicatif international sans espaces.' >&2
+        exit 1
+    fi
 fi
 
 MYCELIUM_WA_PHONE="$phone" timeout --foreground 240s node \
