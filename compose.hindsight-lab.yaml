@@ -1,0 +1,34 @@
+services:
+  hindsight:
+    env_file: !reset []
+    environment:
+      HINDSIGHT_API_LLM_PROVIDER: none
+      HF_HUB_OFFLINE: '1'
+    networks: [memory-lab]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 4g
+    cpus: 2.0
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8888/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 4s
+      start_period: 60s
+      retries: 10
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: '2'
+
+  hermes-lab:
+    network_mode: !reset null
+    networks: [memory-lab]
+    environment:
+      MYCELIUM_LAB_HINDSIGHT_URL: http://hindsight:8888
+
+networks:
+  memory-lab:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated

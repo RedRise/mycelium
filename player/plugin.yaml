@@ -1,0 +1,5 @@
+name: mycelium
+version: 0.1.0
+description: Read-only fantasy baseball and per-chat Hindsight recall.
+provides_tools: [fantasy_league]
+provides_hooks: [pre_llm_call]

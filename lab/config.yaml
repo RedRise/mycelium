@@ -1,0 +1,19 @@
+webapp:
+  enabled: false
+
+platforms:
+  whatsapp:
+    enabled: false
+  api_server:
+    enabled: false
+
+platform_toolsets:
+  cli: [mycelium]
+  cron: []
+
+mcp_servers: {}
+
+plugins:
+  enabled: [mycelium]
+  auto_apply: false
+  auto_update_check_hours: 0

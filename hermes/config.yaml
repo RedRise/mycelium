@@ -1,0 +1,42 @@
+plugins:
+  enabled: [mycelium]
+  isolation: in_process
+  hook_callback_timeout: 6
+  auto_apply: false
+  auto_update_check_hours: 0
+
+security:
+  allow_lazy_installs: false
+
+platform_toolsets:
+  cli: []
+  cron: []
+  whatsapp: [mycelium]
+
+platforms:
+  api_server:
+    enabled: false
+  whatsapp:
+    extra:
+      reply_prefix: ''
+      allow_admin_from: [docker-only]
+      group_allow_admin_from: [docker-only]
+
+agent:
+  max_turns: 4
+  disabled_toolsets: [context_engine, memory]
+
+group_sessions_per_user: false
+
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+
+whatsapp:
+  unauthorized_dm_behavior: ignore
+
+stt:
+  enabled: false
+
+webapp:
+  enabled: false

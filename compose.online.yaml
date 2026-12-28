@@ -1,0 +1,12 @@
+services:
+  hermes:
+    network_mode: !reset null
+    env_file:
+      - path: ./runtime/hermes.env
+        required: false
+    environment:
+      HERMES_MANAGED_DIR: !reset null
+      WHATSAPP_ENABLED: !reset null
+
+  whatsapp-pair:
+    network_mode: !reset null

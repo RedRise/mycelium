@@ -1,0 +1,40 @@
+diff --git a/scripts/whatsapp-bridge/bridge.js b/scripts/whatsapp-bridge/bridge.js
+--- a/scripts/whatsapp-bridge/bridge.js
++++ b/scripts/whatsapp-bridge/bridge.js
+@@ -133,6 +133,7 @@
+   SCRIPT_HASH = digest.digest('hex').slice(0, 16);
+ } catch {}
+ const PAIR_ONLY = args.includes('--pair-only');
++const PAIR_PHONE = PAIR_ONLY && process.env.MYCELIUM_WA_PHONE;
+ // Exit status the gateway adapter reads as a non-retryable "pair with a passkey first" (PASSKEY_REQUIRED_EXIT in adapter.py).
+ const PASSKEY_REQUIRED_EXIT = 78;
+ const PAIR_JSON = args.includes('--pair-json');
+@@ -482,6 +483,7 @@ async function startSocket() {
+   const { state, saveCreds } = await useMultiFileAuthState(SESSION_DIR);
+   waVersion = await selectWAVersion();
+   const { version } = waVersion;
++  let linkCodeRequested = false;
+   if (!PAIR_JSON) console.log(`Connecting with ${describeWaVersion()}.`);
+ 
+   sock = makeWASocket({
+@@ -533,7 +535,19 @@ async function startSocket() {
+     const { connection, lastDisconnect, qr } = update;
+ 
+     if (qr) {
+-      if (PAIR_JSON) {
++      if (PAIR_PHONE) {
++        if (!linkCodeRequested && !state.creds.registered) {
++          linkCodeRequested = true;
++          sock.requestPairingCode(PAIR_PHONE).then((code) => {
++            process.stdout.write('\x1b[2J\x1b[H');
++            console.log('WhatsApp → Appareils connectés → Connecter un appareil → Utiliser un numéro de téléphone.');
++            console.log(`\nCode à saisir dans WhatsApp : ${code}\n`);
++          }).catch(() => {
++            console.error('WhatsApp n’a pas fourni de code d’appairage.');
++            process.exit(1);
++          });
++        }
++      } else if (PAIR_JSON) {
+         emitPairEvent({ event: 'qr', qr });
+       } else {
+         console.log('\n📱 Scan this QR code with WhatsApp on your phone:\n');
