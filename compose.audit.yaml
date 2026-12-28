@@ -1,7 +1,61 @@
 services:
   hermes-audit:
     network_mode: !reset null
-    ports:
-      - '127.0.0.1:49120:9120'
+    networks: [audit-private]
     environment:
       MYCELIUM_AUDIT_URL: ${MYCELIUM_AUDIT_URL:?Renseigner l’adresse HTTPS Tailscale de la Webapp}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS --max-time 2 http://127.0.0.1:9120/login -o /dev/null &&
+          test "$$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' http://127.0.0.1:9120/api/sessions)" = 401
+      interval: 3s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
+
+  georges:
+    image: tailscale/tailscale:v1.102.4@sha256:2667499ed87ae29218f292556ba062918402dd5e92e93637af14867e4df12dd3
+    profiles: [audit]
+    depends_on:
+      hermes-audit:
+        condition: service_healthy
+    networks:
+      default:
+        gw_priority: 1
+      audit-private: {}
+    environment:
+      TS_HOSTNAME: georges
+      TS_AUTH_ONCE: 'true'
+      TS_BOOT_TIMEOUT: 15m
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /etc/mycelium/tailscale/serve.json
+      TS_USERSPACE: 'true'
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+      - /var/run/tailscale:rw,noexec,nosuid,nodev,size=1m
+    mem_limit: 256m
+    cpus: 1.0
+    pids_limit: 64
+    logging:
+      driver: local
+      options:
+        max-size: 1m
+        max-file: '2'
+    volumes:
+      - georges-state:/var/lib/tailscale
+      - ./tailscale:/etc/mycelium/tailscale:ro
+
+networks:
+  audit-private:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+
+volumes:
+  georges-state:
